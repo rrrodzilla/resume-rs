@@ -6,7 +6,7 @@ mod output;
 use clap::{Args, Parser, Subcommand, ValueEnum};
 use failure::Failure;
 use resume_rs::{Diagnostic, SourceRange, ValidatedResume, check_source};
-use std::io::{IsTerminal as _, Read as _, Write as _};
+use std::io::{Read as _, Write as _};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
@@ -140,7 +140,7 @@ fn build(args: &BuildArgs) -> Result<(), Failure> {
         Format::Json => output::pretty(&resume_rs::render::json_resume(view)).into_bytes(),
         #[cfg(feature = "pdf")]
         Format::Pdf => {
-            if args.output.is_none() && std::io::stdout().is_terminal() {
+            if args.output.is_none() && std::io::IsTerminal::is_terminal(&std::io::stdout()) {
                 return Err(Failure::BinaryToTerminal);
             }
             resume_rs::render::pdf(view)?

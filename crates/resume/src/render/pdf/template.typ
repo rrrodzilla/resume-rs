@@ -11,18 +11,23 @@
 #set list(marker: [•], indent: 0.2em, body-indent: 0.55em, spacing: 0.55em)
 #set heading(bookmarked: true)
 
-#show title: set text(size: 24pt, weight: "bold")
+#show title: set text(size: 22pt, weight: "bold")
 #show title: set align(center)
 #show title: set block(below: 0.45em)
-#show heading.where(level: 1): it => block(above: 1.35em, below: 0.75em, width: 100%, {
-  text(size: 12pt, weight: "bold", fill: accent, it.body)
-  v(-0.75em)
-  line(length: 100%, stroke: 0.5pt + accent)
-})
+#show heading.where(level: 1): it => block(
+  above: 1.5em,
+  below: 0.8em,
+  width: 100%,
+  sticky: true,
+  stroke: (bottom: 0.6pt + accent),
+  inset: (bottom: 0.35em),
+  text(size: 12pt, weight: "bold", fill: accent, it.body),
+)
 #show heading.where(level: 2): it => block(
   above: 1.05em,
   below: 0.5em,
   width: 100%,
+  sticky: true,
   text(size: 10.5pt, weight: "bold", it.body),
 )
 #show link: set text(fill: accent)
@@ -44,7 +49,7 @@
   present(data.headline, it => block(below: 0.6em, text(size: 12pt, style: "italic", it)))
   data.contact.map(it => {
     if it.url == none { it.text } else { link(it.url, it.text) }
-  }).map(box).join([ #h(0.35em) | #h(0.35em) ])
+  }).map(box).join([~~|~ ])
   present(data.clearance, it => block(above: 0.6em)[*Clearance:* #it])
 })
 
@@ -65,10 +70,9 @@
         chapter.when
       }))
     } else {
-      // Keep a heading with the first thing under it.
       dated(chapter.title, chapter.when)
-      present(chapter.at("where"), it => block(below: 0.5em, text(fill: quiet, style: "italic", it)))
-      present(chapter.summary, it => block(below: 0.6em, it))
+      present(chapter.at("where"), it => block(below: 0.6em, sticky: true, text(fill: quiet, style: "italic", it)))
+      present(chapter.summary, it => block(below: 0.7em, sticky: true, it))
       if chapter.wins.len() > 0 { list(..chapter.wins) }
     }
   }

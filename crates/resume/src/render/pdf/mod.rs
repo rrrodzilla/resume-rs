@@ -53,10 +53,7 @@ impl PdfError {
         Self {
             messages: diagnostics
                 .into_iter()
-                .map(|diagnostic| {
-                    let hints = diagnostic.hints.iter().map(|hint| format!(" ({})", hint.v));
-                    diagnostic.message.to_string() + &hints.collect::<String>()
-                })
+                .map(|diagnostic| diagnostic.message.to_string())
                 .collect(),
         }
     }
