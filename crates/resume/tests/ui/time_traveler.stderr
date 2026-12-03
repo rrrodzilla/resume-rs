@@ -1,0 +1,13 @@
+error: [R0597] `kubernetes` does not live long enough
+         here: `hooli` ended in Sep 2014, before you knew this
+         help: fix `since`, the role's period, or the `proves` list
+  --> tests/ui/time_traveler.rs:14:45
+   |
+14 |                 win "Ran 400 nodes" proves [kubernetes] { metric: 400 nodes; }
+   |                                             ^^^^^^^^^^
+
+error: [R0597] related: `kubernetes` begins here
+ --> tests/ui/time_traveler.rs:8:39
+  |
+8 |             skill kubernetes { since: 2016-01; }
+  |                                       ^^^^^^^

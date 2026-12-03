@@ -1,0 +1,27 @@
+error: [R0308] mismatched experience: `rust` claims 8 years, the evidence shows 5 years 4 months
+         here: expected at most 5 years 4 months, found 8 years
+ --> tests/ui/overclaimed.rs:9:33
+  |
+9 |             skill rust { claim: 8 years; }
+  |                                 ^^^^^^^
+
+error: [R0308] related: `acme` proves 5 years 4 months
+  --> tests/ui/overclaimed.rs:14:25
+   |
+14 |                 period: 2021-08..present;
+   |                         ^^^^^^^^^^^^^^^^
+
+error: [R0425] cannot find skill `tokio` in this resume
+         help: declare it: `skill tokio;`
+  --> tests/ui/overclaimed.rs:15:60
+   |
+15 |                 win "Cut p99 latency by 40%" proves [rust, tokio] { metric: 40%; }
+   |                                                            ^^^^^
+
+error: [R0133] a win with no metric is unsafe and requires `unsafe`
+         here: trust me
+         help: add `{ metric: 40%; }`, or write `unsafe win`
+  --> tests/ui/overclaimed.rs:16:21
+   |
+16 |                 win "Transformed engineering culture";
+   |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

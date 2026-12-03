@@ -1,0 +1,13 @@
+error: [R0499] cannot borrow your time as `&mut FullTime` more than once at a time
+         here: `globex` borrows it again
+         help: fix a date, or make one of them another kind of role
+  --> tests/ui/overemployed.rs:18:26
+   |
+18 |             role globex: &mut FullTime {
+   |                          ^^^^^^^^^^^^^
+
+error: [R0499] related: `acme` holds it for Jan 2024 to May 2025 (1 year 5 months)
+  --> tests/ui/overemployed.rs:11:24
+   |
+11 |             role acme: &mut FullTime {
+   |                        ^^^^^^^^^^^^^

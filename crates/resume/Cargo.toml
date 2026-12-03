@@ -1,0 +1,25 @@
+[package]
+name = "resume-rs"
+version.workspace = true
+description = "Compiler-enforced resumes. If your resume contradicts itself, it does not compile."
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+repository.workspace = true
+readme.workspace = true
+keywords.workspace = true
+categories = ["development-tools", "text-processing", "template-engine"]
+publish.workspace = true
+
+[dependencies]
+resume-rs-core = { version = "0.1.0", path = "../core" }
+resume-rs-macros = { version = "0.1.0", path = "../macros" }
+serde_json = { version = "1.0.154", features = ["preserve_order"] }
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+jsonschema = { version = "0.64.1", default-features = false }
+trybuild = "1.0.126"

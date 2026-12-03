@@ -1,0 +1,48 @@
+error: [R0560] a resume has no field `nmae`
+         help: did you mean `name`?
+ --> tests/ui/syntax.rs:6:13
+  |
+6 |             nmae: "Ferris Crabsworth";
+  |             ^^^^
+
+error: [R0308] expected a string, found `5`
+         help: it looks like `"Ferris"`
+ --> tests/ui/syntax.rs:7:20
+  |
+7 |             email: 5;
+  |                    ^
+
+error: [R1005] `8years` has a suffix
+         help: write `8 years`
+ --> tests/ui/syntax.rs:8:33
+  |
+8 |             skill rust { claim: 8years; }
+  |                                 ^^^^^^
+
+error: [R0063] missing field `period` in role `acme`
+         help: add `period: 2021-08..present;`
+ --> tests/ui/syntax.rs:9:18
+  |
+9 |             role acme: &mut Fulltime {
+  |                  ^^^^
+
+error: [R0412] cannot find kind `Fulltime`
+         help: did you mean `FullTime`?
+ --> tests/ui/syntax.rs:9:29
+  |
+9 |             role acme: &mut Fulltime {
+  |                             ^^^^^^^^
+
+error: [R1001] expected `;`, found `org`
+         here: add `;` after this
+  --> tests/ui/syntax.rs:10:24
+   |
+10 |                 title: "Staff Engineer"
+   |                        ^^^^^^^^^^^^^^^^
+
+error: [R1002] unknown item `hobby`
+         help: expected one of `skill`, `role`, `education`, `cert`, `link`, `gap`
+  --> tests/ui/syntax.rs:13:13
+   |
+13 |             hobby "crabs";
+   |             ^^^^^

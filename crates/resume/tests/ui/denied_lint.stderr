@@ -1,0 +1,7 @@
+error: [dead_code] skill `cobol` is never proved
+         note: an attribute at the top of the resume denies this lint
+         help: add `proves [cobol]` to a win, or remove it
+ --> tests/ui/denied_lint.rs:8:19
+  |
+8 |             skill cobol;
+  |                   ^^^^^
