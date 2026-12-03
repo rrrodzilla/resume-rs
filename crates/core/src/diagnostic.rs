@@ -61,6 +61,101 @@ pub enum Code {
     Lint(Lint),
 }
 
+impl Code {
+    /// Every code, numbered ones first.
+    pub const ALL: [Self; 30] = [
+        Self::R0030,
+        Self::R0063,
+        Self::R0124,
+        Self::R0133,
+        Self::R0282,
+        Self::R0308,
+        Self::R0381,
+        Self::R0412,
+        Self::R0425,
+        Self::R0428,
+        Self::R0499,
+        Self::R0502,
+        Self::R0560,
+        Self::R0579,
+        Self::R0596,
+        Self::R0597,
+        Self::R1000,
+        Self::R1001,
+        Self::R1002,
+        Self::R1003,
+        Self::R1004,
+        Self::R1005,
+        Self::R1006,
+        Self::R1007,
+        Self::R1010,
+        Self::Lint(Lint::DeadCode),
+        Self::Lint(Lint::Gap),
+        Self::Lint(Lint::Underclaim),
+        Self::Lint(Lint::UnfulfilledLintExpectations),
+        Self::Lint(Lint::UnusedUnsafe),
+    ];
+
+    /// The code that a person means. Accepts `R0499`, `r499`, `499`, the
+    /// `E0499` of rustc, and lint names.
+    #[must_use]
+    pub fn from_name(name: &str) -> Option<Self> {
+        let lowercase = name.to_ascii_lowercase().replace('-', "_");
+        let digits = lowercase.strip_prefix(['r', 'e']).unwrap_or(&lowercase);
+        let number = digits.parse::<u16>().map(|number| format!("R{number:04}"));
+        Self::ALL.into_iter().find(|code| {
+            let canonical = code.to_string();
+            canonical == lowercase || Ok(&canonical) == number.as_ref()
+        })
+    }
+
+    /// What the code means, in one line of Markdown.
+    #[must_use]
+    pub fn summary(self) -> &'static str {
+        self.explanation().lines().next().unwrap_or_default()
+    }
+
+    /// What the code means, with an example that triggers it and one that does
+    /// not, in Markdown. The first line is the summary.
+    #[must_use]
+    pub const fn explanation(self) -> &'static str {
+        match self {
+            Self::R0030 => include_str!("../explain/R0030.md"),
+            Self::R0063 => include_str!("../explain/R0063.md"),
+            Self::R0124 => include_str!("../explain/R0124.md"),
+            Self::R0133 => include_str!("../explain/R0133.md"),
+            Self::R0282 => include_str!("../explain/R0282.md"),
+            Self::R0308 => include_str!("../explain/R0308.md"),
+            Self::R0381 => include_str!("../explain/R0381.md"),
+            Self::R0412 => include_str!("../explain/R0412.md"),
+            Self::R0425 => include_str!("../explain/R0425.md"),
+            Self::R0428 => include_str!("../explain/R0428.md"),
+            Self::R0499 => include_str!("../explain/R0499.md"),
+            Self::R0502 => include_str!("../explain/R0502.md"),
+            Self::R0560 => include_str!("../explain/R0560.md"),
+            Self::R0579 => include_str!("../explain/R0579.md"),
+            Self::R0596 => include_str!("../explain/R0596.md"),
+            Self::R0597 => include_str!("../explain/R0597.md"),
+            Self::R1000 => include_str!("../explain/R1000.md"),
+            Self::R1001 => include_str!("../explain/R1001.md"),
+            Self::R1002 => include_str!("../explain/R1002.md"),
+            Self::R1003 => include_str!("../explain/R1003.md"),
+            Self::R1004 => include_str!("../explain/R1004.md"),
+            Self::R1005 => include_str!("../explain/R1005.md"),
+            Self::R1006 => include_str!("../explain/R1006.md"),
+            Self::R1007 => include_str!("../explain/R1007.md"),
+            Self::R1010 => include_str!("../explain/R1010.md"),
+            Self::Lint(Lint::DeadCode) => include_str!("../explain/dead_code.md"),
+            Self::Lint(Lint::Gap) => include_str!("../explain/gap.md"),
+            Self::Lint(Lint::Underclaim) => include_str!("../explain/underclaim.md"),
+            Self::Lint(Lint::UnfulfilledLintExpectations) => {
+                include_str!("../explain/unfulfilled_lint_expectations.md")
+            }
+            Self::Lint(Lint::UnusedUnsafe) => include_str!("../explain/unused_unsafe.md"),
+        }
+    }
+}
+
 impl fmt::Display for Code {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {

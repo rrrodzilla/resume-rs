@@ -46,8 +46,8 @@
 pub mod render;
 
 pub use resume_rs_core::{
-    Code, Diagnostic, Label, Lint, Outcome, Severity, SourceRange, UnknownAudience,
-    ValidatedResume, View, check_source, model, render_diagnostic, time,
+    Code, Diagnostic, Label, Lint, Outcome, Part, Severity, SourceRange, UnknownAudience,
+    ValidatedResume, View, check_source, closest, diagnostic_parts, model, render_diagnostic, time,
 };
 pub use resume_rs_macros::resume;
 

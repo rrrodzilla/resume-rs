@@ -19,4 +19,5 @@ pub use check::{Outcome, check_source, check_tokens};
 pub use diagnostic::{Code, Diagnostic, Label, Severity, SourceRange, TokenSpan};
 pub use lint::Lint;
 pub use model::{UnknownAudience, ValidatedResume, View};
-pub use report::render_diagnostic;
+pub use report::{Part, diagnostic_parts, render_diagnostic};
+pub use suggest::closest;
