@@ -1,0 +1,25 @@
+[package]
+name = "resume-rs-cli"
+version.workspace = true
+description = "Check and render compiler-enforced resumes from the command line."
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+repository.workspace = true
+readme.workspace = true
+keywords.workspace = true
+categories = ["command-line-utilities", "text-processing"]
+publish.workspace = true
+
+[dependencies]
+clap = { version = "4.6.10", features = ["derive"] }
+resume-rs = { version = "0.1.0", path = "../resume" }
+serde_json = { version = "1.0.154", features = ["preserve_order"] }
+
+[[bin]]
+name = "resume"
+path = "src/main.rs"
+
+[lints]
+workspace = true
