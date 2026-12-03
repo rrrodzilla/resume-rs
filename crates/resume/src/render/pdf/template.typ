@@ -32,14 +32,10 @@
 )
 #show link: set text(fill: accent)
 
-// A heading with its dates set to the right.
-#let dated(title, when, level: 2) = heading(level: level, {
-  title
-  if when != none {
-    h(1fr)
-    text(weight: "regular", fill: quiet, when)
-  }
-})
+// Dates go under a heading and not beside it. Beside it they would run into the
+// heading's text in bookmarks and screen readers, and parsers that read by
+// column would put them after the bullets.
+#let facts(body) = block(below: 0.6em, sticky: true, text(fill: quiet, style: "italic", body))
 
 #let present(value, body) = if value != none { body(value) }
 
@@ -64,14 +60,10 @@
   = Experience
   #for chapter in data.experience {
     if "gap" in chapter {
-      block(above: 1.05em, width: 100%, text(style: "italic", fill: quiet, {
-        chapter.gap
-        h(1fr)
-        chapter.when
-      }))
+      block(above: 1.05em, text(fill: quiet, style: "italic", chapter.gap))
     } else {
-      dated(chapter.title, chapter.when)
-      present(chapter.at("where"), it => block(below: 0.6em, sticky: true, text(fill: quiet, style: "italic", it)))
+      heading(level: 2, chapter.title)
+      facts(chapter.facts)
       present(chapter.summary, it => block(below: 0.7em, sticky: true, it))
       if chapter.wins.len() > 0 { list(..chapter.wins) }
     }
@@ -81,14 +73,12 @@
 #if data.education.len() > 0 [
   = Education
   #for study in data.education {
-    dated(study.title, study.when)
-    present(study.detail, it => block(it))
+    heading(level: 2, study.title)
+    facts(study.facts)
   }
 ]
 
 #if data.certs.len() > 0 [
   = Certifications
-  #for cert in data.certs {
-    dated(cert.title, cert.when)
-  }
+  #list(..data.certs)
 ]

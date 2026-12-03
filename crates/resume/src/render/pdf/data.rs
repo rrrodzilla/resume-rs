@@ -2,8 +2,8 @@
 //! here, and user text arrives as JSON strings that Typst never parses.
 
 use crate::View;
-use crate::model::{Cert, Education, Role};
-use crate::render::{Chapter, chapters, course, skill_line, win_line};
+use crate::model::{Cert, Education};
+use crate::render::{Chapter, chapters, course, role_facts, skill_line, win_line};
 use serde_json::{Value, json};
 
 pub(super) fn data(view: View<'_>) -> Value {
@@ -50,39 +50,28 @@ fn chapter(chapter: &Chapter<'_>) -> Value {
     match chapter {
         Chapter::Role(role) => json!({
             "title": format!("{}, {}", role.title, role.org),
-            "when": role.period.to_string(),
-            "where": place(role),
+            "facts": role_facts(role),
             "summary": role.summary,
             "wins": role.wins.iter().map(win_line).collect::<Vec<_>>(),
         }),
-        Chapter::Gap(gap) => json!({
-            "gap": gap.reason,
-            "when": gap.period.to_string(),
-        }),
+        Chapter::Gap(gap) => json!({ "gap": format!("{}: {}", gap.period, gap.reason) }),
     }
 }
 
-fn place(role: &Role) -> Option<String> {
-    let parts: Vec<&str> = [role.location.as_deref(), role.kind.label()]
-        .into_iter()
-        .flatten()
-        .collect();
-    (!parts.is_empty()).then(|| parts.join(", "))
-}
-
 fn education(education: &Education) -> Value {
+    let period = education.period.to_string();
     json!({
         "title": education.school,
-        "when": education.period.to_string(),
-        "detail": course(education),
+        "facts": course(education).map_or(period.clone(), |course| format!("{course}, {period}")),
     })
 }
 
-fn cert(cert: &Cert) -> Value {
-    json!({
-        "title": format!("{}, {}", cert.title, cert.issuer),
-        "when": cert.issued.map(|month| month.to_string()),
-    })
+fn cert(cert: &Cert) -> String {
+    let issued = cert
+        .issued
+        .map(|month| format!(", {month}"))
+        .unwrap_or_default();
+    format!("{}, {}{issued}", cert.title, cert.issuer)
 }
 
 #[cfg(test)]
@@ -123,10 +112,19 @@ mod tests {
         let data = data(resume.view());
         assert_eq!(data["skills"][0], "Rust (8 years)");
         assert_eq!(data["experience"][0]["title"], "Staff Engineer, Acme");
-        assert_eq!(data["experience"][0]["when"], "Aug 2021 to Present");
-        assert_eq!(data["experience"][1]["where"], "advisory");
-        assert_eq!(data["experience"][2]["gap"], "Parental leave");
-        assert_eq!(data["education"][0]["detail"], "B.S., Computer Science");
+        assert_eq!(
+            data["experience"][0]["facts"],
+            "Aug 2021 to Present, Remote"
+        );
+
+        assert_eq!(
+            data["experience"][2]["gap"],
+            "Sep 2020 to Aug 2021: Parental leave"
+        );
+        assert_eq!(
+            data["education"][0]["facts"],
+            "B.S., Computer Science, Sep 2012 to Jun 2016"
+        );
         assert_eq!(data["contact"][2]["text"], "ferris.example.com");
     }
 }

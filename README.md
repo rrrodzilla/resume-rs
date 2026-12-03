@@ -96,8 +96,11 @@ Formats: Markdown, plain text for applicant tracking systems,
 [JSON Resume](https://jsonresume.org/schema), and PDF.
 
 The PDF is set by an embedded [Typst](https://typst.app) and is exported as
-PDF/UA-1, the accessibility standard. A character that the bundled fonts lack,
-such as an emoji, is an error and not a blank. Typst is a large dependency: the
+PDF/UA-1, the accessibility standard. It has one column and one reading
+order, so parsers and screen readers get the words in sequence. Only the fonts
+that ship with Typst are used, which cover Latin, Greek and Cyrillic. Text they
+cannot show, such as Chinese, Japanese, Korean or emoji, is an error and not a
+blank. Typst is a large dependency: the
 library has it behind the `pdf` feature, and
 `cargo install --path crates/cli --no-default-features` leaves it out.
 
