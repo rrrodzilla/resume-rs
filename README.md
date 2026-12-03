@@ -1,0 +1,108 @@
+# resume-rs
+
+Compiler-enforced resumes. If your resume contradicts itself, it does not compile.
+
+```text
+error[R0499]: cannot borrow your time as `&mut FullTime` more than once at a time
+  --> examples/fraud.resume:18:18
+   |
+10 |     role acme: &mut FullTime {
+   |                ------------- `acme` holds it for Jan 2024 to May 2025 (1 year 5 months)
+...
+18 |     role globex: &mut FullTime {
+   |                  ^^^^^^^^^^^^^ `globex` borrows it again
+   = help: fix a date, or make one of them another kind of role
+```
+
+It proves that a resume is consistent. It does not prove that a resume is true.
+
+| In Rust | In a resume |
+|---|---|
+| two `&mut` borrows | two full-time jobs at once |
+| mismatched types | "8 years of Rust" with 5 years of evidence |
+| does not live long enough | using a skill before you learned it |
+| unresolved name | a win that proves a skill you never listed |
+| dead code | a listed skill that nothing proves |
+| `unsafe` | "Transformed engineering culture" |
+| `#[expect(gap, reason = "...")]` | parental leave |
+| `pub(recruiter)` | your phone number |
+
+## As a macro
+
+Errors are rustc errors, underlined in your source.
+
+```rust
+use resume_rs::{render, resume};
+
+fn main() {
+    let me = resume! {
+        resume ferris {
+            name: "Ferris Crabsworth";
+            as_of: 2026-12;
+
+            skill rust { claim: 5 years; }
+
+            role acme: &mut FullTime {
+                title: "Staff Engineer";
+                org: "Acme";
+                period: 2021-08..present;
+                win "Cut p99 latency by 40%" proves [rust] { metric: 40%; }
+                unsafe win "Transformed engineering culture";
+            }
+        }
+    };
+    println!("{}", render::markdown(me.view()));
+}
+```
+
+Give Ferris a second full-time job and `cargo check` says:
+
+```text
+error: [R0499] cannot borrow your time as `&mut FullTime` more than once at a time
+         here: `globex` borrows it again
+         help: fix a date, or make one of them another kind of role
+  --> tests/ui/overemployed.rs:18:26
+   |
+18 |             role globex: &mut FullTime {
+   |                          ^^^^^^^^^^^^^
+
+error: [R0499] related: `acme` holds it for Jan 2024 to May 2025 (1 year 5 months)
+  --> tests/ui/overemployed.rs:11:24
+   |
+11 |             role acme: &mut FullTime {
+   |                        ^^^^^^^^^^^^^
+```
+
+Every rejection that the tests pin is in
+[crates/resume/tests/ui](crates/resume/tests/ui). A macro on stable Rust cannot
+warn, so lints show there only when denied with `#![deny(warnings)]`.
+
+## As a command
+
+The same grammar, in a `.resume` file.
+
+```sh
+cargo install --path crates/cli
+
+resume check examples/ferris.resume
+resume check examples/fraud.resume --format json
+resume build examples/ferris.resume --to markdown
+resume build examples/ferris.resume --to text --audience federal
+resume build examples/ferris.resume --to json -o resume.json
+```
+
+Formats: Markdown, plain text for applicant tracking systems, and
+[JSON Resume](https://jsonresume.org/schema).
+
+Exit codes: 0 if it compiles, 1 if it does not, 2 for anything else.
+
+## More
+
+The language and every error code are in [docs/spec.md](docs/spec.md).
+
+The JSON Resume schema in `crates/resume/tests/schema` is version 1.2.1 of
+`@jsonresume/schema`, used under the MIT license. Only the tests use it.
+
+## License
+
+[MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), at your option.
