@@ -22,7 +22,7 @@ resume-rs = { version = "0.1.0", path = "../resume" }
 serde_json = { version = "1.0.154", features = ["preserve_order"] }
 
 [[bin]]
-name = "resume"
+name = "resumec"
 path = "src/main.rs"
 
 [lints]

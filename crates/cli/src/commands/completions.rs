@@ -1,4 +1,4 @@
-//! `resume completions`
+//! `resumec completions`
 
 use crate::args::{Cli, CompletionsArgs, NAME};
 use crate::console::Console;

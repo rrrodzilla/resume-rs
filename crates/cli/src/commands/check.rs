@@ -1,4 +1,4 @@
-//! `resume check`
+//! `resumec check`
 
 use super::{plural, pretty};
 use crate::args::{CheckArgs, Format, NAME};

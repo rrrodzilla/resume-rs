@@ -84,15 +84,15 @@ The same grammar, in a `.resume` file.
 ```sh
 cargo install --path crates/cli
 
-resume new --name "Ferris Crabsworth"   # a template that compiles
-resume check                            # every contradiction, not only the first
-resume explain R0499                    # what a code means, with examples
-resume build -o ferris.pdf              # the format comes from the name
-resume build --to text --audience recruiter | less
+resumec new --name "Ferris Crabsworth"   # a template that compiles
+resumec check                            # every contradiction, not only the first
+resumec explain R0499                    # what a code means, with examples
+resumec build -o ferris.pdf              # the format comes from the name
+resumec build --to text --audience recruiter | less
 ```
 
 With one `.resume` file in the folder there is no need to name it. Every
-subcommand has examples: `resume help build`.
+subcommand has examples: `resumec help build`.
 
 Formats: Markdown, plain text for applicant tracking systems,
 [JSON Resume](https://jsonresume.org/schema), and PDF.
@@ -112,7 +112,7 @@ library has it behind the `pdf` feature, and
   else.
 - **Streams:** results go to standard output, and everything said to a person
   goes to standard error. `-` is standard input or output.
-- **JSON:** `resume check --json` and `resume explain --json`. The report of
+- **JSON:** `resumec check --json` and `resumec explain --json`. The report of
   `check` has a `version`. Fields may be added within a version, but not
   changed or removed. `passes` agrees with the exit code; `compiles` leaves
   `--deny-warnings` out of it. The wording for people may change at any time.
@@ -123,16 +123,16 @@ library has it behind the `pdf` feature, and
 - **Never:** prompts, network requests, configuration files or telemetry.
 
 ```sh
-resume check *.resume --deny-warnings --quiet
-resume check --json | jq -r '.files[].diagnostics[].code'
+resumec check *.resume --deny-warnings --quiet
+resumec check --json | jq -r '.files[].diagnostics[].code'
 ```
 
 ### Completions and manual pages
 
 ```sh
-resume completions zsh > ~/.zfunc/_resume    # also bash, elvish, fish, powershell
-resume man | man -l -
-resume man build > ~/.local/share/man/man1/resume-build.1
+resumec completions zsh > ~/.zfunc/_resumec    # also bash, elvish, fish, powershell
+resumec man | man -l -
+resumec man build > ~/.local/share/man/man1/resumec-build.1
 ```
 
 ## More

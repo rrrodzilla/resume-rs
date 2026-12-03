@@ -1,4 +1,4 @@
-//! `resume new`
+//! `resumec new`
 
 use crate::args::{NAME, NewArgs};
 use crate::console::Console;

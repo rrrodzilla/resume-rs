@@ -7,7 +7,7 @@ use std::process::{Command, Output, Stdio};
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 const EXAMPLES: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../examples");
-const BINARY: &str = env!("CARGO_BIN_EXE_resume");
+const BINARY: &str = env!("CARGO_BIN_EXE_resumec");
 const CLEAN: &str = include_str!("../../../examples/ferris.resume");
 
 type Result<T = ()> = std::result::Result<T, Box<dyn std::error::Error>>;
@@ -87,7 +87,7 @@ fn check_rejects_a_contradictory_one_and_says_where_to_read_more() -> Result {
         assert!(run.err.contains(&format!("error[{code}]")), "{}", run.err);
     }
     assert!(
-        run.err.contains("try `resume explain R0308`"),
+        run.err.contains("try `resumec explain R0308`"),
         "{}",
         run.err
     );
@@ -324,7 +324,7 @@ fn a_build_without_pdf_says_so() -> Result {
         let run = resume_in(&folder, &args)?;
         assert_eq!(run.code, Some(2), "{args:?}");
         assert!(
-            run.err.contains("this build of resume cannot make PDFs"),
+            run.err.contains("this build of resumec cannot make PDFs"),
             "{}",
             run.err
         );
@@ -365,7 +365,7 @@ fn the_only_resume_here_needs_no_name() -> Result {
     let run = resume_in(&empty, &["check"])?;
     assert_eq!(run.code, Some(2));
     assert!(
-        run.err.contains("start one with `resume new`"),
+        run.err.contains("start one with `resumec new`"),
         "{}",
         run.err
     );
@@ -579,7 +579,7 @@ fn help_is_wherever_people_look_for_it() -> Result {
     }
     let version = resume(&["--version"])?.out;
     assert!(
-        version.starts_with(concat!("resume ", env!("CARGO_PKG_VERSION"))),
+        version.starts_with(concat!("resumec ", env!("CARGO_PKG_VERSION"))),
         "{version}"
     );
     Ok(())
@@ -637,6 +637,7 @@ fn every_example_in_the_help_works() -> Result {
             ] {
                 fs::create_dir_all(folder.join(part))?;
             }
+            assert!(example.starts_with("resumec "), "`{example}`");
             // What comes after a pipe is not ours to test.
             let ours = example.split(" | ").next().unwrap_or_default();
             let output = Command::new("sh")
@@ -669,9 +670,13 @@ fn every_command_in_the_readme_works() -> Result {
         .skip(1)
         .filter_map(|rest| rest.split("```").next())
         .flat_map(str::lines)
-        .filter(|line| line.starts_with("resume "))
+        .filter(|line| line.starts_with("resumec "))
         .collect();
     assert!(commands.len() >= 10, "{commands:?}");
+    assert!(
+        !readme.contains("\nresume check"),
+        "the command has another name"
+    );
     for line in commands {
         let ours = line.split(" | ").next().unwrap_or_default();
         let output = Command::new("sh")
@@ -702,14 +707,17 @@ fn every_shell_has_completions_and_every_subcommand_a_manual_page() -> Result {
     }
     let overview = resume(&["man"])?.out;
     assert!(overview.contains(".SH \"EXIT CODES\""), "{overview}");
-    assert!(!overview.contains("resume\\-help"), "there is no such page");
+    assert!(
+        !overview.contains("resumec\\-help"),
+        "there is no such page"
+    );
     for name in subcommands() {
         let page = resume(&["man", name])?.out;
         assert!(page.contains(".SH \"EXAMPLES\""), "{name}");
         assert!(page.contains(".SH \"SEE ALSO\""), "{name}");
         assert!(!page.contains('\x1b'), "{name}");
         assert!(
-            overview.contains(&format!("\\fBresume\\-{name}\\fR(1)")),
+            overview.contains(&format!("\\fBresumec\\-{name}\\fR(1)")),
             "{name}"
         );
     }

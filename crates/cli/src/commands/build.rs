@@ -1,4 +1,4 @@
-//! `resume build`
+//! `resumec build`
 
 use super::{check, pretty};
 use crate::args::{BuildArgs, Format};

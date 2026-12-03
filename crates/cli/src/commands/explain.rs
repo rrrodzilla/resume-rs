@@ -1,4 +1,4 @@
-//! `resume explain`
+//! `resumec explain`
 
 use super::pretty;
 use crate::args::{ExplainArgs, NAME};

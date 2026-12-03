@@ -1,4 +1,4 @@
-//! `resume man`
+//! `resumec man`
 
 use crate::args::{Cli, ManArgs, NAME};
 use crate::console::Console;

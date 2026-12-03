@@ -59,7 +59,7 @@ mod tests {
         let link = report.lines().last().unwrap_or_default();
         assert!(report.contains("secret name"));
         assert!(
-            link.contains("/issues/new?title=Crash%20in%20resume"),
+            link.contains("/issues/new?title=Crash%20in%20resumec%20"),
             "{link}"
         );
         assert!(link.ends_with("at%20src%2Fmain.rs%3A1%3A2"), "{link}");

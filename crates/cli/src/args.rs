@@ -17,18 +17,18 @@ const TEMPLATE: &str = "\
 
 #[cfg(feature = "pdf")]
 const EXAMPLES: &str = "\u{1b}[1m\u{1b}[4mExamples:\u{1b}[0m
-  resume new --name \"Ferris Crabsworth\"
-  resume check
-  resume build -o ferris.pdf
-  resume explain R0499";
+  resumec new --name \"Ferris Crabsworth\"
+  resumec check
+  resumec build -o ferris.pdf
+  resumec explain R0499";
 #[cfg(not(feature = "pdf"))]
 const EXAMPLES: &str = "\u{1b}[1m\u{1b}[4mExamples:\u{1b}[0m
-  resume new --name \"Ferris Crabsworth\"
-  resume check
-  resume build -o ferris.md
-  resume explain R0499";
+  resumec new --name \"Ferris Crabsworth\"
+  resumec check
+  resumec build -o ferris.md
+  resumec explain R0499";
 
-const CLOSING: &str = "Run 'resume help <COMMAND>' for examples of each command.";
+const CLOSING: &str = "Run 'resumec help <COMMAND>' for examples of each command.";
 
 const LONG_CLOSING: &str = concat!(
     "\u{1b}[1m\u{1b}[4mExit codes:\u{1b}[0m
@@ -42,7 +42,7 @@ const LONG_CLOSING: &str = concat!(
   TERM=dumb    turn color off
 
 \u{1b}[1m\u{1b}[4mLearn more:\u{1b}[0m
-  Run 'resume help <COMMAND>' for examples of each command.
+  Run 'resumec help <COMMAND>' for examples of each command.
   Language, code and issues: ",
     env!("CARGO_PKG_REPOSITORY")
 );
@@ -122,42 +122,42 @@ pub enum Command {
 }
 
 const NEW_EXAMPLES: &str = "\u{1b}[1m\u{1b}[4mExamples:\u{1b}[0m
-  resume new
-  resume new --name \"Ferris Crabsworth\"
-  resume new work.resume --name \"Ferris Crabsworth\"";
+  resumec new
+  resumec new --name \"Ferris Crabsworth\"
+  resumec new work.resume --name \"Ferris Crabsworth\"";
 
 const CHECK_EXAMPLES: &str = "\u{1b}[1m\u{1b}[4mExamples:\u{1b}[0m
-  resume check
-  resume check ferris.resume --deny-warnings
-  resume check *.resume --json
-  resume check - < ferris.resume";
+  resumec check
+  resumec check ferris.resume --deny-warnings
+  resumec check *.resume --json
+  resumec check - < ferris.resume";
 
 #[cfg(feature = "pdf")]
 const BUILD_EXAMPLES: &str = "\u{1b}[1m\u{1b}[4mExamples:\u{1b}[0m
-  resume build
-  resume build -o ferris.pdf
-  resume build ferris.resume --to text --audience recruiter
-  resume build ferris.resume --to json-resume | jq .basics";
+  resumec build
+  resumec build -o ferris.pdf
+  resumec build ferris.resume --to text --audience recruiter
+  resumec build ferris.resume --to json-resume | jq .basics";
 #[cfg(not(feature = "pdf"))]
 const BUILD_EXAMPLES: &str = "\u{1b}[1m\u{1b}[4mExamples:\u{1b}[0m
-  resume build
-  resume build -o ferris.md
-  resume build ferris.resume --to text --audience recruiter
-  resume build ferris.resume --to json-resume | jq .basics";
+  resumec build
+  resumec build -o ferris.md
+  resumec build ferris.resume --to text --audience recruiter
+  resumec build ferris.resume --to json-resume | jq .basics";
 
 const EXPLAIN_EXAMPLES: &str = "\u{1b}[1m\u{1b}[4mExamples:\u{1b}[0m
-  resume explain
-  resume explain R0499
-  resume explain dead_code";
+  resumec explain
+  resumec explain R0499
+  resumec explain dead_code";
 
 const COMPLETIONS_EXAMPLES: &str = "\u{1b}[1m\u{1b}[4mExamples:\u{1b}[0m
-  resume completions bash > ~/.local/share/bash-completion/completions/resume
-  resume completions fish > ~/.config/fish/completions/resume.fish
-  resume completions zsh > ~/.zfunc/_resume";
+  resumec completions bash > ~/.local/share/bash-completion/completions/resumec
+  resumec completions fish > ~/.config/fish/completions/resumec.fish
+  resumec completions zsh > ~/.zfunc/_resumec";
 
 const MAN_EXAMPLES: &str = "\u{1b}[1m\u{1b}[4mExamples:\u{1b}[0m
-  resume man | man -l -
-  resume man build > ~/.local/share/man/man1/resume-build.1";
+  resumec man | man -l -
+  resumec man build > ~/.local/share/man/man1/resumec-build.1";
 
 /// Arguments of `new`.
 #[derive(Args)]

@@ -1,4 +1,4 @@
-//! The `resume` command: check `.resume` files and render them.
+//! The `resumec` command: check `.resume` files and render them.
 
 mod args;
 mod commands;

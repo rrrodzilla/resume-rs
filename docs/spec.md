@@ -12,7 +12,7 @@ The key words MUST, MUST NOT and MAY are used as in RFC 2119.
 A resume is a sequence of Rust tokens. The same grammar is read by:
 
 - the `resume! { ... }` macro, at compile time, with errors underlined by rustc;
-- the `resume` CLI, from a `.resume` file.
+- the `resumec` CLI, from a `.resume` file.
 
 Because both read Rust tokens, `//` comments, raw strings and doc comments work
 as they do in Rust. Plain `//` comments are discarded. Doc comments (`///`) are
@@ -130,7 +130,7 @@ A role kind is a field of your time, and a role borrows it.
 ## 5. Safety
 
 A win MUST have a `metric`, or be marked `unsafe` (R0133). `unsafe win` means
-"trust me", and `resume check` reports how many there are.
+"trust me", and `resumec check` reports how many there are.
 
 ## 6. Audiences
 
