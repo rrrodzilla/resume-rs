@@ -29,7 +29,13 @@ It proves that a resume is consistent. It does not prove that a resume is true.
 
 ## As a macro
 
-Errors are rustc errors, underlined in your source.
+Errors are rustc errors, underlined in your source. It needs Rust 1.92, and it
+is not on crates.io yet:
+
+```toml
+[dependencies]
+resume-rs = { git = "https://github.com/rrrodzilla/resume-rs" }
+```
 
 ```rust
 use resume_rs::{render, resume};
@@ -55,7 +61,8 @@ fn main() {
 }
 ```
 
-Give Ferris a second full-time job and `cargo check` says:
+Give Ferris a second full-time job and it does not compile. This is what
+[a test](crates/resume/tests/ui/overemployed.rs) of that says:
 
 ```text
 error: [R0499] cannot borrow your time as `&mut FullTime` more than once at a time
@@ -82,7 +89,7 @@ warn, so lints show there only when denied with `#![deny(warnings)]`.
 The same grammar, in a `.resume` file.
 
 ```sh
-cargo install --path crates/cli
+cargo install --git https://github.com/rrrodzilla/resume-rs resume-rs-cli
 
 resumec new --name "Ferris Crabsworth"   # a template that compiles
 resumec check                            # every contradiction, not only the first
@@ -103,8 +110,8 @@ order, so parsers and screen readers get the words in sequence. Only the fonts
 that ship with Typst are used, which cover Latin, Greek and Cyrillic. Text they
 cannot show, such as Chinese, Japanese, Korean or emoji, is an error and not a
 blank. Typst is a large dependency: the
-library has it behind the `pdf` feature, and
-`cargo install --path crates/cli --no-default-features` leaves it out.
+library has it behind the `pdf` feature, which is off by default, and
+adding `--no-default-features` to `cargo install` leaves it out.
 
 ### In scripts
 
@@ -118,7 +125,7 @@ library has it behind the `pdf` feature, and
   `--deny-warnings` out of it. The wording for people may change at any time.
 - **Color:** only on a terminal. `--color`, `--no-color`, `NO_COLOR`,
   `FORCE_COLOR` and `TERM=dumb` are respected.
-- **Files:** the output is written whole or not at all, and only if the resume
+- **Files:** `build` writes a file whole or not at all, and only if the resume
   compiles.
 - **Never:** prompts, network requests, configuration files or telemetry.
 
@@ -140,7 +147,9 @@ resumec man build > ~/.local/share/man/man1/resumec-build.1
 The language and every error code are in [docs/spec.md](docs/spec.md).
 
 The JSON Resume schema in `crates/resume/tests/schema` is version 1.2.1 of
-`@jsonresume/schema`, used under the MIT license. Only the tests use it.
+`@jsonresume/schema`, used under its own
+[MIT license](crates/resume/tests/schema/LICENSE-json-resume). Only the tests
+use it.
 
 ## License
 
