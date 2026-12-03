@@ -3,10 +3,14 @@
 
 mod json_resume;
 mod markdown;
+#[cfg(feature = "pdf")]
+mod pdf;
 mod text;
 
 pub use json_resume::json_resume;
 pub use markdown::markdown;
+#[cfg(feature = "pdf")]
+pub use pdf::{PdfError, pdf};
 pub use text::text;
 
 use crate::model::{Education, Role, Skill, Win};
