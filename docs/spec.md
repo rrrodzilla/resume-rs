@@ -230,4 +230,4 @@ clock nor the file system is read.
 
 ## 10. Not in v0.1
 
-`include_resume!`, `fmt`, `explain`, `import` and HTML.
+`include_resume!`, `fmt`, `import` and HTML.

@@ -84,13 +84,15 @@ The same grammar, in a `.resume` file.
 ```sh
 cargo install --path crates/cli
 
-resume check examples/ferris.resume
-resume check examples/fraud.resume --format json
-resume build examples/ferris.resume --to markdown
-resume build examples/ferris.resume --to text --audience federal
-resume build examples/ferris.resume --to json -o resume.json
-resume build examples/ferris.resume --to pdf -o resume.pdf
+resume new --name "Ferris Crabsworth"   # a template that compiles
+resume check                            # every contradiction, not only the first
+resume explain R0499                    # what a code means, with examples
+resume build -o ferris.pdf              # the format comes from the name
+resume build --to text --audience recruiter | less
 ```
+
+With one `.resume` file in the folder there is no need to name it. Every
+subcommand has examples: `resume help build`.
 
 Formats: Markdown, plain text for applicant tracking systems,
 [JSON Resume](https://jsonresume.org/schema), and PDF.
@@ -104,7 +106,33 @@ blank. Typst is a large dependency: the
 library has it behind the `pdf` feature, and
 `cargo install --path crates/cli --no-default-features` leaves it out.
 
-Exit codes: 0 if it compiles, 1 if it does not, 2 for anything else.
+### In scripts
+
+- **Exit codes:** 0 if it worked, 1 if a resume does not compile, 2 for anything
+  else.
+- **Streams:** results go to standard output, and everything said to a person
+  goes to standard error. `-` is standard input or output.
+- **JSON:** `resume check --json` and `resume explain --json`. The report of
+  `check` has a `version`. Fields may be added within a version, but not
+  changed or removed. The wording for people may change at any time.
+- **Color:** only on a terminal. `--color`, `--no-color`, `NO_COLOR`,
+  `FORCE_COLOR` and `TERM=dumb` are respected.
+- **Files:** the output is written whole or not at all, and only if the resume
+  compiles.
+- **Never:** prompts, network requests, configuration files or telemetry.
+
+```sh
+resume check *.resume --deny-warnings --quiet
+resume check --json | jq -r '.files[].diagnostics[].code'
+```
+
+### Completions and manual pages
+
+```sh
+resume completions zsh > ~/.zfunc/_resume    # also bash, elvish, fish, powershell
+resume man | man -l -
+resume man build > ~/.local/share/man/man1/resume-build.1
+```
 
 ## More
 
