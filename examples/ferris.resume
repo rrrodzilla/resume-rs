@@ -1,0 +1,58 @@
+// A resume that compiles. Try breaking it.
+resume ferris {
+    name: "Ferris Crabsworth";
+    as_of: 2026-12;
+    headline: "Systems engineer, sideways thinker";
+    email: "ferris@example.com";
+    pub(recruiter) phone: "+1 555 0100";
+    location: "Tide Pool, CA";
+    website: "https://ferris.example.com";
+    summary: "I make fast things correct and correct things fast.";
+    link GitHub: "https://github.com/example";
+
+    #[cfg(audience = "federal")]
+    clearance: "Public Trust";
+
+    skill rust { label: "Rust"; since: 2018-01; claim: 8 years; }
+    skill tokio { label: "Tokio"; claim: 5 years; }
+    skill cpp { label: "C++"; since: 2016-06; claim: 4 years; }
+
+    /// Ingest and storage for the events platform.
+    role acme: &mut FullTime {
+        title: "Staff Engineer";
+        org: "Acme";
+        location: "Remote";
+        period: 2021-08..present;
+
+        /// Rewrote the ingest pipeline.
+        win "Cut p99 latency by 40%" proves [rust, tokio] { metric: 40%; }
+        win "Moved every service off the old queue" proves [rust] { metric: 12 services; }
+        unsafe win "Transformed engineering culture";
+    }
+
+    role initech: &Advisory {
+        title: "Technical Advisor";
+        org: "Initech";
+        period: 2022-01..=2023-06;
+        win "Halved the incident rate" proves [rust] { metric: "from 8 to 4 a month"; }
+    }
+
+    #[expect(gap, reason = "Parental leave")]
+    gap 2020-09..2021-08;
+
+    role hooli: &mut FullTime {
+        title: "Software Engineer";
+        org: "Hooli";
+        period: 2016-06..2020-09;
+        win "Ported the codec, saving 3 cores per host" proves [rust, cpp] { metric: 3 cores; }
+    }
+
+    education reef {
+        school: "Reef State University";
+        degree: "B.S.";
+        area: "Computer Science";
+        period: 2012-09..2016-06;
+    }
+
+    cert cka { title: "Certified Kubernetes Administrator"; issuer: "CNCF"; issued: 2023-04; }
+}

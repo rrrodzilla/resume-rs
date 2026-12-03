@@ -1,0 +1,23 @@
+[package]
+name = "resume-rs-core"
+version.workspace = true
+description = "Parser, checker and data model for compiler-enforced resumes."
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+repository.workspace = true
+readme.workspace = true
+keywords.workspace = true
+categories = ["parser-implementations", "text-processing"]
+publish.workspace = true
+
+[dependencies]
+litrs = "1.1.0"
+proc-macro2 = { version = "1.0.107", features = ["span-locations"] }
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+proptest = "1.12.0"

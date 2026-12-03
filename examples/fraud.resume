@@ -1,0 +1,31 @@
+// A resume that does not compile, for several reasons.
+resume ferris {
+    name: "Ferris Crabsworth";
+    as_of: 2026-12;
+
+    skill rust { claim: 10 years; }
+    skill kubernetes { since: 2016-01; }
+    skill cobol;
+
+    role acme: &mut FullTime {
+        title: "Staff Engineer";
+        org: "Acme";
+        period: 2021-08..present;
+        win "Cut p99 latency by 40%" proves [rust, tokyo] { metric: 40%; }
+        win "Transformed engineering culture";
+    }
+
+    role globex: &mut FullTime {
+        title: "Principal Engineer";
+        org: "Globex";
+        period: 2024-01..2025-06;
+        win "Shipped 12 services" proves [rust] { metric: 12 services; }
+    }
+
+    role hooli: &mut FullTime {
+        title: "Engineer";
+        org: "Hooli";
+        period: 2010-03..2014-09;
+        win "Ran 400 nodes" proves [kubernetes] { metric: 400 nodes; }
+    }
+}
