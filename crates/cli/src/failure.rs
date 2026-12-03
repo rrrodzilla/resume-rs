@@ -41,10 +41,8 @@ pub enum Failure {
     /// The output's name does not say what format it has.
     UnknownFormat(PathBuf),
     /// PDF was asked for and this build cannot make it.
-    #[cfg(not(feature = "pdf"))]
     NoPdf,
     /// A PDF was about to be printed to a terminal.
-    #[cfg(feature = "pdf")]
     PdfToTerminal {
         /// The source.
         source: PathBuf,
@@ -89,12 +87,10 @@ impl Failure {
             Self::Exists(_) => Some("choose another name, or use --force".to_owned()),
             Self::ReplacesSource(_) => Some("choose another name for --output".to_owned()),
             Self::UnknownFormat(_) => {
-                let names = Format::ALL.iter().map(|format| format.name().to_owned());
+                let names = Format::available().map(|format| format.name().to_owned());
                 Some(format!("add --to with one of: {}", listed(names)))
             }
-            #[cfg(not(feature = "pdf"))]
             Self::NoPdf => Some("reinstall it without `--no-default-features`".to_owned()),
-            #[cfg(feature = "pdf")]
             Self::PdfToTerminal { source } => {
                 let output = source.with_extension("pdf");
                 let output = output
@@ -107,6 +103,10 @@ impl Failure {
                 "the fonts cover Latin, Greek and Cyrillic; other formats have no such limit"
                     .to_owned(),
             ),
+            Self::Audience(unknown) if unknown.known.is_empty() => Some(format!(
+                "limit a field to it with `pub({0})`, or an item with `#[cfg(audience = \"{0}\")]`",
+                unknown.requested
+            )),
             Self::Audience(unknown) => {
                 let known = unknown.known.iter().map(String::as_str);
                 closest(&unknown.requested, known).map(|near| format!("did you mean `{near}`?"))
@@ -248,9 +248,7 @@ impl fmt::Display for Failure {
             Self::UnknownFormat(path) => {
                 write!(f, "cannot tell what format {} should have", quoted(path))
             }
-            #[cfg(not(feature = "pdf"))]
             Self::NoPdf => write!(f, "this build of {NAME} cannot make PDFs"),
-            #[cfg(feature = "pdf")]
             Self::PdfToTerminal { .. } => f.write_str("a PDF cannot be shown in a terminal"),
             #[cfg(feature = "pdf")]
             Self::Pdf(error) => error.fmt(f),

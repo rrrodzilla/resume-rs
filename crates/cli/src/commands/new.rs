@@ -48,6 +48,9 @@ resume {identifier} {{
     headline: "What you do, in a few words";
     email: "you@example.com";
 
+    // Only in `{NAME} build --audience recruiter`.
+    pub(recruiter) phone: "+1 555 0100";
+
     // A claim cannot exceed its evidence, and a win is what proves a skill.
     skill rust {{ label: "Rust"; claim: 2 years; }}
 

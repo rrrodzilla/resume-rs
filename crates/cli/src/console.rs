@@ -168,9 +168,15 @@ impl Console {
         }
     }
 
-    /// Reports a finding. Warnings are not errors, so quiet leaves them out.
-    pub fn diagnostic(&self, path: &str, source: &str, finding: &Diagnostic<SourceRange>) {
-        if self.quiet && !finding.is_error() {
+    /// Reports a finding. Quiet leaves out the ones that do not matter.
+    pub fn diagnostic(
+        &self,
+        path: &str,
+        source: &str,
+        finding: &Diagnostic<SourceRange>,
+        matters: bool,
+    ) {
+        if self.quiet && !matters {
             return;
         }
         let severe = match finding.severity {

@@ -55,10 +55,11 @@ const LONG_VERSION: &str = concat!(
     env!("CARGO_PKG_LICENSE")
 );
 
-/// Compiler-enforced resumes. If yours contradicts itself, it does not compile.
+/// The whole command line.
 #[derive(Parser)]
 #[command(
     name = NAME,
+    about = "Compiler-enforced resumes. If yours contradicts itself, it does not compile.",
     version,
     long_version = LONG_VERSION,
     help_template = TEMPLATE,
@@ -245,19 +246,25 @@ pub enum Format {
     /// JSON Resume.
     JsonResume,
     /// PDF.
-    #[cfg(feature = "pdf")]
     Pdf,
 }
 
 impl Format {
-    /// Every format in this build.
-    pub const ALL: &[Self] = &[
-        Self::Markdown,
-        Self::Text,
-        Self::JsonResume,
-        #[cfg(feature = "pdf")]
-        Self::Pdf,
-    ];
+    /// Every format, richest last.
+    pub const ALL: &[Self] = &[Self::Markdown, Self::Text, Self::JsonResume, Self::Pdf];
+
+    /// The formats that this build can make.
+    pub fn available() -> impl DoubleEndedIterator<Item = Self> {
+        Self::ALL
+            .iter()
+            .copied()
+            .filter(|format| format.is_available())
+    }
+
+    /// Whether this build can make it.
+    pub const fn is_available(self) -> bool {
+        cfg!(feature = "pdf") || !matches!(self, Self::Pdf)
+    }
 
     /// The name on the command line.
     pub const fn name(self) -> &'static str {
@@ -265,7 +272,6 @@ impl Format {
             Self::Markdown => "markdown",
             Self::Text => "text",
             Self::JsonResume => "json-resume",
-            #[cfg(feature = "pdf")]
             Self::Pdf => "pdf",
         }
     }
@@ -276,7 +282,6 @@ impl Format {
             Self::Markdown => "Markdown",
             Self::Text => "plain text",
             Self::JsonResume => "JSON Resume",
-            #[cfg(feature = "pdf")]
             Self::Pdf => "PDF",
         }
     }
@@ -287,7 +292,6 @@ impl Format {
             Self::Markdown => "md",
             Self::Text => "txt",
             Self::JsonResume => "json",
-            #[cfg(feature = "pdf")]
             Self::Pdf => "pdf",
         }
     }
@@ -308,12 +312,13 @@ impl ValueEnum for Format {
     }
 
     fn to_possible_value(&self) -> Option<PossibleValue> {
-        let value = PossibleValue::new(self.name()).alias(self.extension());
+        let value = PossibleValue::new(self.name())
+            .alias(self.extension())
+            .hide(!self.is_available());
         Some(match self {
             Self::Markdown => value.help("Markdown"),
             Self::Text => value.help("plain text, for applicant tracking systems"),
             Self::JsonResume => value.help("JSON Resume, see https://jsonresume.org"),
-            #[cfg(feature = "pdf")]
             Self::Pdf => value.help("accessible PDF (PDF/UA-1)"),
         })
     }
@@ -335,9 +340,6 @@ mod tests {
         assert_eq!(Format::from_extension("markdown"), Some(Format::Markdown));
         assert_eq!(Format::from_extension("json"), Some(Format::JsonResume));
         assert_eq!(Format::from_extension("docx"), None);
-        assert_eq!(
-            Format::from_extension("pdf").is_some(),
-            cfg!(feature = "pdf")
-        );
+        assert_eq!(Format::from_extension("pdf"), Some(Format::Pdf));
     }
 }

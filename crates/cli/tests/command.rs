@@ -137,6 +137,19 @@ fn denied_warnings_fail_with_a_reason() -> Result {
         "{}",
         run.err
     );
+    let run = resume_in(&folder, &["check", "a.resume", "--deny-warnings", "-q"])?;
+    assert_eq!(run.code, Some(1));
+    assert!(
+        run.err.contains("warning[dead_code]"),
+        "quiet keeps the reason: {}",
+        run.err
+    );
+
+    let args = ["check", "a.resume", "--deny-warnings", "--json"];
+    let report: serde_json::Value = serde_json::from_str(&resume_in(&folder, &args)?.out)?;
+    assert_eq!(report["passes"], false);
+    assert_eq!(report["compiles"], true);
+    assert_eq!(report["files"][0]["passes"], false);
     Ok(())
 }
 
@@ -200,6 +213,14 @@ fn build_tailors_to_an_audience() -> Result {
     assert_eq!(run.code, Some(2));
     assert!(
         run.err.contains("help: did you mean `recruiter`?"),
+        "{}",
+        run.err
+    );
+    let folder = folder(&[("a.resume", "resume r { name: \"N\"; }")])?;
+    let run = resume_in(&folder, &["build", "--audience", "friends"])?;
+    assert!(
+        run.err
+            .contains("help: limit a field to it with `pub(friends)`"),
         "{}",
         run.err
     );
@@ -299,14 +320,17 @@ fn build_writes_a_pdf() -> Result {
 #[test]
 fn a_build_without_pdf_says_so() -> Result {
     let folder = folder(&[("a.resume", CLEAN)])?;
-    let run = resume_in(&folder, &["build", "-o", "a.pdf"])?;
-    assert_eq!(run.code, Some(2));
-    assert!(
-        run.err.contains("this build of resume cannot make PDFs"),
-        "{}",
-        run.err
-    );
+    for args in [["build", "-o", "a.pdf"], ["build", "--to", "pdf"]] {
+        let run = resume_in(&folder, &args)?;
+        assert_eq!(run.code, Some(2), "{args:?}");
+        assert!(
+            run.err.contains("this build of resume cannot make PDFs"),
+            "{}",
+            run.err
+        );
+    }
     assert!(!folder.join("a.pdf").exists());
+    assert!(!resume(&["help", "build"])?.out.contains("pdf"));
     Ok(())
 }
 
@@ -625,6 +649,40 @@ fn every_example_in_the_help_works() -> Result {
             let run = Run::from(output);
             assert_eq!(run.code, Some(0), "`{example}`: {}", run.err);
         }
+    }
+    Ok(())
+}
+
+/// One folder for all of it, as if a newcomer typed it from top to bottom.
+#[cfg(all(unix, feature = "pdf"))]
+#[test]
+fn every_command_in_the_readme_works() -> Result {
+    let readme = include_str!("../../../README.md");
+    let bin = Path::new(BINARY).parent().ok_or("it is in a folder")?;
+    let path = format!("{}:{}", bin.display(), std::env::var("PATH")?);
+    let folder = folder(&[])?;
+    for part in [".zfunc", ".local/share/man/man1"] {
+        fs::create_dir_all(folder.join(part))?;
+    }
+    let commands: Vec<&str> = readme
+        .split("```sh\n")
+        .skip(1)
+        .filter_map(|rest| rest.split("```").next())
+        .flat_map(str::lines)
+        .filter(|line| line.starts_with("resume "))
+        .collect();
+    assert!(commands.len() >= 10, "{commands:?}");
+    for line in commands {
+        let ours = line.split(" | ").next().unwrap_or_default();
+        let output = Command::new("sh")
+            .args(["-c", ours])
+            .current_dir(&folder)
+            .env("HOME", &folder)
+            .env("PATH", &path)
+            .stdin(Stdio::null())
+            .output()?;
+        let run = Run::from(output);
+        assert_eq!(run.code, Some(0), "`{line}`: {}", run.err);
     }
     Ok(())
 }

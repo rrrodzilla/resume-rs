@@ -114,7 +114,8 @@ library has it behind the `pdf` feature, and
   goes to standard error. `-` is standard input or output.
 - **JSON:** `resume check --json` and `resume explain --json`. The report of
   `check` has a `version`. Fields may be added within a version, but not
-  changed or removed. The wording for people may change at any time.
+  changed or removed. `passes` agrees with the exit code; `compiles` leaves
+  `--deny-warnings` out of it. The wording for people may change at any time.
 - **Color:** only on a terminal. `--color`, `--no-color`, `NO_COLOR`,
   `FORCE_COLOR` and `TERM=dumb` are respected.
 - **Files:** the output is written whole or not at all, and only if the resume

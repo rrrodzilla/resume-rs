@@ -13,6 +13,9 @@ use std::path::Path;
 pub fn run(args: &BuildArgs, console: &Console) -> Result<(), Failure> {
     let output = args.output.as_deref().filter(|path| !is_standard(path));
     let format = format(args.to, output)?;
+    if !format.is_available() {
+        return Err(Failure::NoPdf);
+    }
     let path = match &args.file {
         Some(path) => path.clone(),
         None => only_resume_here(console)?,
@@ -23,7 +26,6 @@ pub fn run(args: &BuildArgs, console: &Console) -> Result<(), Failure> {
     {
         return Err(Failure::ReplacesSource(output.to_owned()));
     }
-    #[cfg(feature = "pdf")]
     if format == Format::Pdf
         && output.is_none()
         && std::io::IsTerminal::is_terminal(&std::io::stdout())
@@ -34,7 +36,7 @@ pub fn run(args: &BuildArgs, console: &Console) -> Result<(), Failure> {
     let source = Source::read(&path, console)?;
     let outcome = check_source(&source.text);
     let name = source.name();
-    check::diagnostics(&name, &source.text, &outcome.diagnostics, console);
+    check::diagnostics(&name, &source.text, &outcome.diagnostics, false, console);
     let Some(resume) = outcome.resume else {
         check::rejected(&name, &outcome.diagnostics, console);
         return Err(Failure::Rejected);
@@ -64,8 +66,6 @@ fn format(asked: Option<Format>, output: Option<&Path>) -> Result<Format, Failur
     let extension = output.extension().unwrap_or_default().to_string_lossy();
     match Format::from_extension(&extension) {
         Some(format) => Ok(format),
-        #[cfg(not(feature = "pdf"))]
-        None if extension.eq_ignore_ascii_case("pdf") => Err(Failure::NoPdf),
         None => Err(Failure::UnknownFormat(output.to_owned())),
     }
 }
@@ -77,5 +77,7 @@ fn rendered(view: View<'_>, format: Format) -> Result<Vec<u8>, Failure> {
         Format::JsonResume => pretty(&render::json_resume(view)),
         #[cfg(feature = "pdf")]
         Format::Pdf => render::pdf(view)?,
+        #[cfg(not(feature = "pdf"))]
+        Format::Pdf => return Err(Failure::NoPdf),
     })
 }

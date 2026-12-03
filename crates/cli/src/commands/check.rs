@@ -60,7 +60,7 @@ pub fn run(args: &CheckArgs, console: &Console) -> Result<(), Failure> {
         checked.push(file);
     }
     if args.json {
-        console.result(&pretty(&json_report(&checked)))?;
+        console.result(&pretty(&json_report(&checked, args.deny_warnings)))?;
     } else {
         summarize(&checked, args.deny_warnings, console);
     }
@@ -82,7 +82,13 @@ fn report(file: &Checked, deny_warnings: bool, console: &Console) {
         return;
     };
     let name = source.name();
-    diagnostics(&name, &source.text, &outcome.diagnostics, console);
+    diagnostics(
+        &name,
+        &source.text,
+        &outcome.diagnostics,
+        deny_warnings,
+        console,
+    );
     let warnings = outcome
         .diagnostics
         .iter()
@@ -98,15 +104,17 @@ fn report(file: &Checked, deny_warnings: bool, console: &Console) {
     }
 }
 
-/// Reports every finding, with a blank line after each.
+/// Reports every finding. Quiet leaves out warnings, unless they are denied.
 pub fn diagnostics(
     name: &str,
     source: &str,
     findings: &[Diagnostic<SourceRange>],
+    deny_warnings: bool,
     console: &Console,
 ) {
     for finding in findings {
-        console.diagnostic(name, source, finding);
+        let matters = deny_warnings || finding.is_error();
+        console.diagnostic(name, source, finding, matters);
     }
 }
 
@@ -172,7 +180,9 @@ fn summarize(checked: &[Checked], deny_warnings: bool, console: &Console) {
 
 /// The command that renders a resume in the richest format there is.
 fn build_command(path: &Path) -> String {
-    let extension = Format::ALL.last().map_or("md", |format| format.extension());
+    let extension = Format::available()
+        .next_back()
+        .map_or("md", Format::extension);
     let output = path.with_extension(extension);
     let output = output.file_name().map(Path::new).unwrap_or(&output);
     format!("{NAME} build {} -o {}", quoted(path), quoted(output))
@@ -195,19 +205,23 @@ fn unsafe_wins(resume: &ValidatedResume) -> usize {
 
 // ---- for programs ----
 
-fn json_report(checked: &[Checked]) -> Value {
+fn json_report(checked: &[Checked], deny_warnings: bool) -> Value {
+    let passes = |file: &Checked| file.passes(deny_warnings);
+    let files = checked.iter().map(|file| json_file(file, passes(file)));
     json!({
         "version": REPORT_VERSION,
+        "passes": checked.iter().all(passes),
         "compiles": checked.iter().all(Checked::compiles),
-        "files": checked.iter().map(json_file).collect::<Vec<_>>(),
+        "files": files.collect::<Vec<_>>(),
     })
 }
 
-fn json_file(file: &Checked) -> Value {
+fn json_file(file: &Checked, passes: bool) -> Value {
     let name = file.path.display().to_string();
     match &file.result {
         Ok((_, outcome)) => json!({
             "file": name,
+            "passes": passes,
             "compiles": outcome.resume.is_some(),
             "error": null,
             "audiences": outcome
@@ -219,6 +233,7 @@ fn json_file(file: &Checked) -> Value {
         }),
         Err(failure) => json!({
             "file": name,
+            "passes": passes,
             "compiles": false,
             "error": failure.to_string(),
             "audiences": null,
