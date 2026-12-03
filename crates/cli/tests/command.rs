@@ -94,3 +94,17 @@ fn build_warns_on_standard_error_and_still_renders() {
     assert!(text(&output.stderr).contains("warning[dead_code]"));
     assert_eq!(text(&output.stdout), "N\n\nSKILLS\ncobol\n");
 }
+
+#[cfg(feature = "pdf")]
+#[test]
+fn build_writes_a_pdf() {
+    let path = std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join("ferris.pdf");
+    let file = path.to_string_lossy();
+    let output = resume(&["build", "ferris.resume", "--to", "pdf", "-o", &file]).expect("it runs");
+    assert!(output.status.success(), "{}", text(&output.stderr));
+    assert!(
+        std::fs::read(&path)
+            .expect("it was written")
+            .starts_with(b"%PDF-")
+    );
+}

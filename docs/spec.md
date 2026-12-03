@@ -224,6 +224,10 @@ are visible. The CLI shows all of them.
 `ValidatedResume` can only be obtained by passing every check above, from the
 macro or from the checker. Renderers accept nothing else.
 
+Rendering is deterministic. The same view gives the same bytes in every format,
+PDF included: only the fonts that ship with Typst are used, and neither the
+clock nor the file system is read.
+
 ## 10. Not in v0.1
 
-`include_resume!`, `fmt`, `explain`, `import`, HTML and PDF.
+`include_resume!`, `fmt`, `explain`, `import` and HTML.

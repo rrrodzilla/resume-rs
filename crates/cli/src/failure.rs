@@ -17,6 +17,12 @@ pub enum Failure {
     },
     /// The result could not be written.
     Output(io::Error),
+    /// A PDF was about to be printed to a terminal.
+    #[cfg(feature = "pdf")]
+    BinaryToTerminal,
+    /// The PDF could not be set.
+    #[cfg(feature = "pdf")]
+    Pdf(resume_rs::render::PdfError),
     /// There is no such audience.
     Audience(UnknownAudience),
 }
@@ -37,12 +43,25 @@ impl From<UnknownAudience> for Failure {
     }
 }
 
+#[cfg(feature = "pdf")]
+impl From<resume_rs::render::PdfError> for Failure {
+    fn from(error: resume_rs::render::PdfError) -> Self {
+        Self::Pdf(error)
+    }
+}
+
 impl fmt::Display for Failure {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::Rejected => f.write_str("the resume does not compile"),
             Self::Read { path, error } => write!(f, "cannot read {}: {error}", path.display()),
             Self::Output(error) => write!(f, "cannot write the output: {error}"),
+            #[cfg(feature = "pdf")]
+            Self::BinaryToTerminal => {
+                f.write_str("a PDF cannot be shown in a terminal; give a file with `-o`")
+            }
+            #[cfg(feature = "pdf")]
+            Self::Pdf(error) => error.fmt(f),
             Self::Audience(error) => error.fmt(f),
         }
     }
@@ -52,6 +71,10 @@ impl std::error::Error for Failure {
     fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
         match self {
             Self::Rejected => None,
+            #[cfg(feature = "pdf")]
+            Self::BinaryToTerminal => None,
+            #[cfg(feature = "pdf")]
+            Self::Pdf(error) => Some(error),
             Self::Read { error, .. } | Self::Output(error) => Some(error),
             Self::Audience(error) => Some(error),
         }

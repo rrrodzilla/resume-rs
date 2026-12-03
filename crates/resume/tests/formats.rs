@@ -119,3 +119,59 @@ fn json_resume_gives_the_end_date_as_written_and_only_to_what_has_ended() {
     assert_eq!(work[1]["endDate"], "2023-06");
     assert_eq!(work[2]["endDate"], "2020-09");
 }
+
+#[cfg(feature = "pdf")]
+mod pdf {
+    use super::*;
+
+    fn pdf_of(name: &str) -> Option<Result<Vec<u8>, render::PdfError>> {
+        let source = format!("resume r {{ name: {name:?}; }}");
+        let resume = check_source(&source).resume?;
+        Some(render::pdf(resume.view()))
+    }
+
+    #[test]
+    fn every_view_of_the_example_is_an_accessible_pdf() {
+        let resume = example().expect("the example compiles");
+        for view in [Some(resume.view()), resume.view_for("federal").ok()]
+            .into_iter()
+            .flatten()
+        {
+            let pdf = render::pdf(view).expect("Typst accepts it, without warnings");
+            assert!(pdf.starts_with(b"%PDF-"));
+            let conforms = b"<pdfuaid:part>1</pdfuaid:part>";
+            assert!(pdf.windows(conforms.len()).any(|window| window == conforms));
+        }
+    }
+
+    #[test]
+    fn the_smallest_resume_is_a_pdf() {
+        assert!(matches!(pdf_of("N"), Some(Ok(_))));
+    }
+
+    #[test]
+    fn the_same_resume_gives_the_same_bytes() {
+        let resume = example().expect("the example compiles");
+        assert_eq!(render::pdf(resume.view()), render::pdf(resume.view()));
+    }
+
+    #[test]
+    fn markup_in_a_resume_is_only_text() {
+        for name in [
+            "#panic(1)",
+            "*a* _b_ $x$",
+            "@ref <label> [c]",
+            "\\#let x = 1",
+            "= H",
+        ] {
+            let pdf = pdf_of(name);
+            assert!(matches!(pdf, Some(Ok(_))), "{name}: {pdf:?}");
+        }
+    }
+
+    #[test]
+    fn a_character_without_a_glyph_is_an_error_and_not_a_blank() {
+        let pdf = pdf_of("Ferris \u{1F980}");
+        assert!(matches!(pdf, Some(Err(_))), "{pdf:?}");
+    }
+}

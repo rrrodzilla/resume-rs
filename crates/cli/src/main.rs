@@ -6,7 +6,7 @@ mod output;
 use clap::{Args, Parser, Subcommand, ValueEnum};
 use failure::Failure;
 use resume_rs::{Diagnostic, SourceRange, ValidatedResume, check_source};
-use std::io::{Read as _, Write as _};
+use std::io::{IsTerminal as _, Read as _, Write as _};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
@@ -71,6 +71,9 @@ enum Format {
     Text,
     /// JSON Resume.
     Json,
+    /// Accessible PDF (PDF/UA-1).
+    #[cfg(feature = "pdf")]
+    Pdf,
 }
 
 fn main() -> ExitCode {
@@ -101,7 +104,7 @@ fn check(args: &CheckArgs) -> Result<(), Failure> {
         )?,
         Report::Json => {
             let document = output::json_report(&path, &outcome);
-            write(None, &output::pretty(&document))?;
+            write(None, output::pretty(&document).as_bytes())?;
         }
     }
     let warned = args.deny_warnings && !outcome.diagnostics.is_empty();
@@ -132,9 +135,16 @@ fn build(args: &BuildArgs) -> Result<(), Failure> {
         None => resume.view(),
     };
     let rendered = match args.to {
-        Format::Markdown => resume_rs::render::markdown(view),
-        Format::Text => resume_rs::render::text(view),
-        Format::Json => output::pretty(&resume_rs::render::json_resume(view)),
+        Format::Markdown => resume_rs::render::markdown(view).into_bytes(),
+        Format::Text => resume_rs::render::text(view).into_bytes(),
+        Format::Json => output::pretty(&resume_rs::render::json_resume(view)).into_bytes(),
+        #[cfg(feature = "pdf")]
+        Format::Pdf => {
+            if args.output.is_none() && std::io::stdout().is_terminal() {
+                return Err(Failure::BinaryToTerminal);
+            }
+            resume_rs::render::pdf(view)?
+        }
     };
     write(args.output.as_deref(), &rendered)
 }
@@ -162,10 +172,10 @@ fn read(path: &Path) -> Result<String, Failure> {
     std::fs::read_to_string(path).map_err(|error| Failure::read(path, error))
 }
 
-fn write(path: Option<&Path>, text: &str) -> Result<(), Failure> {
+fn write(path: Option<&Path>, bytes: &[u8]) -> Result<(), Failure> {
     match path {
-        Some(path) => std::fs::write(path, text),
-        None => std::io::stdout().write_all(text.as_bytes()),
+        Some(path) => std::fs::write(path, bytes),
+        None => std::io::stdout().write_all(bytes),
     }
     .map_err(Failure::Output)
 }
